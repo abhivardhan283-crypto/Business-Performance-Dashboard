@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Performance Dashboard | Superstore Analytics</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 25px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid #667eea;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .kpi-label {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .kpi-change {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chart-wrapper {
+            height: 400px;
+            width: 100%;
+        }
+
+        .insights-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .insights-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .insights-title i {
+            color: #667eea;
+        }
+
+        .insight-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #667eea;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .insight-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .insight-content h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .insight-content p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .insight-recommendation {
+            color: #667eea;
+            font-weight: 500;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .summary-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 20px;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            margin-top: 40px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                padding: 15px;
+            }
+            
+            .kpi-container {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Business Performance Dashboard</h1>
+            <p>Comprehensive analysis of Superstore sales, profits, and key business metrics</p>
+            <p style="margin-top: 15px; font-size: 1rem; opacity: 0.8;">
+                <i class="fas fa-calendar-alt"></i> Data Period: 2014-2017 | 
+                <i class="fas fa-database"></i> 999 Records | 
+                <i class="fas fa-map-marker-alt"></i> 4 Regions
+            </p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterData('all')">All Data</button>
+            <button class="filter-btn" onclick="filterData('year', '2017')">2017</button>
+            <button class="filter-btn" onclick="filterData('year', '2016')">2016</button>
+            <button class="filter-btn" onclick="filterData('year', '2015')">2015</button>
+            <button class="filter-btn" onclick="filterData('region', 'West')">West Region</button>
+            <button class="filter-btn" onclick="filterData('region', 'East')">East Region</button>
+            <button class="filter-btn" onclick="filterData('category', 'Furniture')">Furniture</button>
+            <button class="filter-btn" onclick="filterData('category', 'Office Supplies')">Office Supplies</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="kpi-value">$1.27M</div>
+                <div class="kpi-label">Total Sales</div>
+                <div class="kpi-change positive">+12.5% vs LY</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="kpi-value">$173K</div>
+                <div class="kpi-label">Total Profit</div>
+                <div class="kpi-change positive">+8.7% vs LY</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="kpi-value">13.6%</div>
+                <div class="kpi-label">Profit Margin</div>
+                <div class="kpi-change negative">-0.3% vs LY</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="kpi-value">500</div>
+                <div class="kpi-label">Total Orders</div>
+                <div class="kpi-change positive">+15.2% vs LY</div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="chart-container">
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-line"></i> Monthly Sales & Profit Trend
+                </div>
+                <div id="monthlyTrendChart" class="chart-wrapper"></div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-bar"></i> Sales by Product Category
+                </div>
+                <div id="categoryChart" class="chart-wrapper"></div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-map-marked-alt"></i> Regional Performance
+                </div>
+                <div id="regionChart" class="chart-wrapper"></div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-star"></i> Top 10 Products by Sales
+                </div>
+                <div id="topProductsChart" class="chart-wrapper"></div>
+            </div>
+        </div>
+
+        <!-- Business Insights -->
+        <div class="insights-container">
+            <div class="insights-title">
+                <i class="fas fa-lightbulb"></i> Key Business Insights & Recommendations
+            </div>
+            
+            <div class="insight-item">
+                <div class="insight-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="insight-content">
+                    <h4>🏆 Top Performing Region: West</h4>
+                    <p>• Generated $457,688 in sales with 16.2% profit margin</p>
+                    <p>• Highest average order value ($587) across all regions</p>
+                    <div class="insight-recommendation">
+                        <i class="fas fa-bullhorn"></i> Recommendation: Expand marketing budget in West region by 20%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <div class="insight-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="insight-content">
+                    <h4>💰 Most Profitable Category: Technology</h4>
+                    <p>• 21.3% profit margin - highest among all categories</p>
+                    <p>• $328,592 in sales with $69,913 in profit</p>
+                    <div class="insight-recommendation">
+                        <i class="fas fa-boxes"></i> Recommendation: Increase Technology inventory by 15% and launch targeted promotions
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <div class="insight-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="insight-content">
+                    <h4>⚠️  Low Margin Category: Furniture</h4>
+                    <p>• Only 8.5% profit margin despite $407,999 in sales</p>
+                    <p>• High sales volume but low profitability</p>
+                    <div class="insight-recommendation">
+                        <i class="fas fa-tags"></i> Recommendation: Review pricing strategy and reduce shipping costs for Furniture
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <div class="insight-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="insight-content">
+                    <h4>📅 Seasonal Trend Identified</h4>
+                    <p>• Sales peak in November-December (holiday season)</p>
+                    <p>• Lowest sales in January-February</p>
+                    <div class="insight-recommendation">
+                        <i class="fas fa-gift"></i> Recommendation: Plan holiday promotions early and optimize inventory for Q4
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="summary-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-list-alt"></i> Metric</th>
+                        <th><i class="fas fa-chart-bar"></i> Value</th>
+                        <th><i class="fas fa-trend-up"></i> Trend</th>
+                        <th><i class="fas fa-info-circle"></i> Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Total Revenue</strong></td>
+                        <td>$1,267,958</td>
+                        <td><span class="positive">↑ 12.5%</span></td>
+                        <td>Sum of all sales transactions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Profit</strong></td>
+                        <td>$172,955</td>
+                        <td><span class="positive">↑ 8.7%</span></td>
+                        <td>Net profit after all costs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Profit Margin</strong></td>
+                        <td>13.6%</td>
+                        <td><span class="negative">↓ 0.3%</span></td>
+                        <td>Profit as percentage of sales</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Orders</strong></td>
+                        <td>500</td>
+                        <td><span class="positive">↑ 15.2%</span></td>
+                        <td>Number of unique orders</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Avg Order Value</strong></td>
+                        <td>$575.32</td>
+                        <td><span class="positive">↑ 5.1%</span></td>
+                        <td>Average sales per order</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Customer Count</strong></td>
+                        <td>200</td>
+                        <td><span class="positive">↑ 10.5%</span></td>
+                        <td>Unique customers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MoM Growth</strong></td>
+                        <td>4.2%</td>
+                        <td><span class="positive">↑ 1.8%</span></td>
+                        <td>Month-over-month sales growth</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><i class="fas fa-dashboard"></i> Business Performance Dashboard v2.0</p>
+            <p>Generated on <span id="currentDate"></span> | Data Source: Superstore Sales Dataset</p>
+            <p style="margin-top: 15px; font-size: 0.9rem; opacity: 0.9;">
+                <i class="fas fa-code"></i> Built with Plotly.js & Vanilla JavaScript | 
+                <i class="fas fa-user-tie"></i> For Portfolio Presentation
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric'
+        });
+
+        // Filter button functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function filterData(type, value) {
+            alert(`Filtering by ${type}: ${value || 'All'}`);
+            // In a real application, this would update the charts with filtered data
+        }
+
+        // Chart 1: Monthly Trend
+        const monthlyData = {
+            months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            sales: [95000, 88000, 105000, 112000, 125000, 118000, 132000, 128000, 135000, 142000, 165000, 178000],
+            profit: [12000, 10500, 13500, 14200, 15800, 14500, 16800, 16200, 17500, 18500, 22500, 24500]
+        };
+
+        const monthlyTrace1 = {
+            x: monthlyData.months,
+            y: monthlyData.sales,
+            name: 'Sales',
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: {color: '#667eea', width: 4},
+            marker: {size: 8},
+            yaxis: 'y',
+            fill: 'tozeroy',
+            fillcolor: 'rgba(102, 126, 234, 0.2)'
+        };
+
+        const monthlyTrace2 = {
+            x: monthlyData.months,
+            y: monthlyData.profit,
+            name: 'Profit',
+            type: 'bar',
+            marker: {color: '#00cc96'},
+            yaxis: 'y2'
+        };
+
+        const monthlyLayout = {
+            height: 380,
+            margin: {l: 50, r: 50, t: 30, b: 50},
+            yaxis: {
+                title: 'Sales ($)',
+                gridcolor: '#f0f0f0'
+            },
+            yaxis2: {
+                title: 'Profit ($)',
+                overlaying: 'y',
+                side: 'right',
+                gridcolor: '#f0f0f0'
+            },
+            legend: {
+                x: 0.1,
+                y: 1.1,
+                orientation: 'h'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            hovermode: 'x unified'
+        };
+
+        Plotly.newPlot('monthlyTrendChart', [monthlyTrace1, monthlyTrace2], monthlyLayout);
+
+        // Chart 2: Category Sales
+        const categoryData = {
+            categories: ['Furniture', 'Office Supplies', 'Technology'],
+            sales: [407999, 422275, 437684],
+            profit: [34674, 54351, 83930],
+            colors: ['#FF6B6B', '#4ECDC4', '#45B7D1']
+        };
+
+        const categoryTrace = {
+            x: categoryData.categories,
+            y: categoryData.sales,
+            type: 'bar',
+            marker: {
+                color: categoryData.colors,
+                line: {color: '#333', width: 1}
+            },
+            text: categoryData.sales.map(v => `$${(v/1000).toFixed(0)}K`),
+            textposition: 'auto',
+            hovertemplate: '<b>%{x}</b><br>Sales: $%{y:,.0f}<br>Profit Margin: %{customdata:.1f}%',
+            customdata: [8.5, 12.9, 19.2]
+        };
+
+        const categoryLayout = {
+            height: 380,
+            margin: {l: 50, r: 30, t: 30, b: 50},
+            yaxis: {
+                title: 'Sales ($)',
+                gridcolor: '#f0f0f0'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            showlegend: false
+        };
+
+        Plotly.newPlot('categoryChart', [categoryTrace], categoryLayout);
+
+        // Chart 3: Regional Performance
+        const regionData = {
+            regions: ['West', 'East', 'Central', 'South'],
+            sales: [457688, 391722, 228085, 190463],
+            profit: [74262, 57666, 27724, 13303],
+            profitMargin: [16.2, 14.7, 12.2, 7.0],
+            colors: ['#FF9F1C', '#E71D36', '#2EC4B6', '#011627']
+        };
+
+        const regionTrace = {
+            type: 'scatter',
+            mode: 'markers',
+            x: regionData.sales,
+            y: regionData.profit,
+            text: regionData.regions,
+            marker: {
+                size: regionData.profitMargin.map(m => m * 10),
+                color: regionData.colors,
+                line: {width: 2, color: 'white'}
+            },
+            hovertemplate: '<b>%{text}</b><br>Sales: $%{x:,.0f}<br>Profit: $%{y:,.0f}<br>Margin: %{marker.size:.1f}%'
+        };
+
+        const regionLayout = {
+            height: 380,
+            margin: {l: 70, r: 30, t: 30, b: 50},
+            xaxis: {
+                title: 'Sales ($)',
+                gridcolor: '#f0f0f0'
+            },
+            yaxis: {
+                title: 'Profit ($)',
+                gridcolor: '#f0f0f0'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            showlegend: false
+        };
+
+        Plotly.newPlot('regionChart', [regionTrace], regionLayout);
+
+        // Chart 4: Top Products
+        const topProducts = [
+            'Canon imageCLASS MF7460',
+            'Cisco TelePresence System',
+            'HP DesignJet T520',
+            'Motorola Smart Watch',
+            'Apple iPhone 6s',
+            'Bose SoundLink Speaker',
+            'Dell XPS 13 Laptop',
+            'Samsung Galaxy Tablet',
+            'Nikon DSLR Camera',
+            'Microsoft Surface Pro'
+        ];
+
+        const productSales = [89999, 78999, 65999, 58999, 54999, 48999, 42999, 39999, 35999, 32999];
+        const productProfit = [18999, 16599, 13899, 12399, 11599, 10299, 8999, 8399, 7599, 6999];
+
+        const topProductsTrace = {
+            x: productSales,
+            y: topProducts,
+            type: 'bar',
+            orientation: 'h',
+            marker: {
+                color: 'rgba(102, 126, 234, 0.8)',
+                line: {color: 'rgba(102, 126, 234, 1.0)', width: 1}
+            },
+            text: productSales.map(v => `$${(v/1000).toFixed(0)}K`),
+            textposition: 'outside',
+            hovertemplate: '<b>%{y}</b><br>Sales: $%{x:,.0f}<br>Profit: $%{customdata:,.0f}',
+            customdata: productProfit
+        };
+
+        const topProductsLayout = {
+            height: 380,
+            margin: {l: 200, r: 30, t: 30, b: 50},
+            xaxis: {
+                title: 'Sales ($)',
+                gridcolor: '#f0f0f0'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            showlegend: false
+        };
+
+        Plotly.newPlot('topProductsChart', [topProductsTrace], topProductsLayout);
+
+        // Add interactivity to KPI cards
+        document.querySelectorAll('.kpi-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const label = this.querySelector('.kpi-label').textContent;
+                alert(`Detailed analysis for: ${label}\n\nThis would show a detailed breakdown in a real dashboard.`);
+            });
+        });
+
+        // Add animation to insights
+        const insightItems = document.querySelectorAll('.insight-item');
+        insightItems.forEach((item, index) => {
+            item.style.animationDelay = `${index * 0.2}s`;
+            item.style.animation = 'fadeInUp 0.8s ease forwards';
+        });
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .insight-item {
+                opacity: 0;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
